@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Portrip CRM · Ismael</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Red+Hat+Display:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a modern SaaS CRM (Attio / HubSpot feel): calm, dense, exact.
+   IDEA: the app itself, opened mid-day; dark side rail + light work canvas.
+   PICTURE: the live Today list and kanban, with avatars, stage colours and a slide-over record.
+   COLOUR and TYPE: deep oxford rail #0b1f4b, white cards on cool grey, magenta #e0115f only for action/alerts; Inter + Red Hat Display.
+   LAYOUT: 248px rail on desktop, top bar under 900px; content max 1320px; record opens as a right sheet over a scrim. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f6fb,#060c1f);--panel:light-dark(#ffffff,#0d1834);--panel2:light-dark(#f8f9fc,#111f42);--ink:light-dark(#0e1530,#e9edf8);--mute:light-dark(#66718f,#93a0c2);--line:light-dark(#e6e9f2,#1f2d55);--rail:#0b1f4b;--mag:#e0115f;--magsoft:light-dark(#fde7ef,#3a0f24);--ok:light-dark(#0c7a4a,#4fd49a);--chip:light-dark(#eef1f8,#18264d);--shadow:0 1px 2px #0b1f4b0f,0 4px 16px #0b1f4b0d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,"Red Hat Text",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:"Red Hat Display",Inter,system-ui,sans-serif;line-height:1.15;margin:0;letter-spacing:-.01em}
+.top{position:fixed;inset:0 auto 0 0;width:248px;background:var(--rail);color:#fff;padding:22px 14px;display:flex;flex-direction:column;gap:6px;z-index:5;background-image:radial-gradient(120% 60% at 0% 0%,#1b3a85 0%,transparent 60%)}
+.top h1{font-size:17px;padding:0 10px 14px;margin-bottom:6px;border-bottom:1px solid #ffffff1a;display:flex;gap:10px;align-items:center}
+.top h1::before{content:"P";flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:var(--mag);font-size:17px}
+.top p{order:3;margin:auto 6px 0;font-size:12px;line-height:1.45;color:#aab6d8;padding:12px;border-radius:12px;background:#ffffff0f}
+nav{display:flex;flex-direction:column;gap:2px}
+nav a{display:flex;align-items:center;gap:10px;color:#c5cfea;text-decoration:none;padding:10px 12px;border-radius:10px;font-weight:500;min-height:42px}
+nav a svg{width:18px;height:18px;flex:none;opacity:.8}
+nav a:hover{background:#ffffff12;color:#fff}
+nav a.on{background:#ffffff1f;color:#fff;font-weight:600;box-shadow:inset 3px 0 0 var(--mag)}
+#addLead{margin:12px 0 0!important;width:100%;border-radius:10px}
+main{margin-left:248px;padding:28px clamp(16px,3vw,40px) 56px;max-width:1568px}
+.ph{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.ph h2{font-size:clamp(22px,2.4vw,28px)}.ph span{color:var(--mute);font-size:14px}
+section{display:none}section.on{display:block;animation:fi .25s ease}
+@keyframes fi{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:18px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px;box-shadow:var(--shadow)}
+.kpi b{display:block;font:700 clamp(22px,2.4vw,30px)/1.1 "Red Hat Display",Inter,sans-serif;white-space:nowrap;letter-spacing:-.02em}
+.kpi span{font-size:13px;color:var(--mute)}
+.kpi.alert{border-color:#f7b3c9;background:linear-gradient(180deg,var(--magsoft),var(--panel))}.kpi.alert b{color:var(--mag)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin-bottom:16px;box-shadow:var(--shadow)}
+.panel h2{font-size:17px;margin-bottom:10px}
+.task{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:12px 8px;border-top:1px solid var(--line);cursor:pointer;border-radius:10px}
+.task:hover{background:var(--panel2)}
+.task:first-of-type{border-top:0}
+.when{font-weight:600;font-size:12px;padding:4px 10px;border-radius:99px;background:var(--chip);white-space:nowrap}
+.when.late{background:var(--magsoft);color:var(--mag)}.when.today{background:#0b1f4b;color:#fff}
+.task b{font-weight:600}.task small{display:block;color:var(--mute);font-size:13px}
+.av{flex:none;display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;font:600 12px Inter,sans-serif;color:#fff;letter-spacing:.02em}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--chip);white-space:nowrap;margin:2px 4px 2px 0}
+.hot{background:#ffe3ec;color:#b0104e}.warm{background:#fff1dc;color:#8f4d00}.cold{background:#e5edff;color:#2446a0}
+.board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(250px,1fr);gap:14px;overflow-x:auto;padding-bottom:12px}
+.col{background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:10px;min-height:360px}
+.col h3{font-size:14px;display:flex;justify-content:space-between;align-items:center;margin:4px 6px 12px;gap:8px}
+.col h3::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--sc,#8aa);flex:none}
+.col h3 span{margin-left:auto;color:var(--mute);font-weight:600;font-size:12px;font-family:Inter,sans-serif}
+.col:nth-child(1){--sc:#94a3b8}.col:nth-child(2){--sc:#60a5fa}.col:nth-child(3){--sc:#3b82f6}.col:nth-child(4){--sc:#f59e0b}.col:nth-child(5){--sc:#f97316}.col:nth-child(6){--sc:#e0115f}.col:nth-child(7){--sc:#10b981}.col:nth-child(8){--sc:#64748b}
+.col.over{outline:2px dashed var(--mag);outline-offset:-4px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;cursor:grab;box-shadow:var(--shadow);transition:transform .12s,box-shadow .12s;border-top:3px solid var(--sc,#ccd)}
+.card:hover{transform:translateY(-2px);box-shadow:0 8px 24px #0b1f4b1f}
+.card .hd{display:flex;gap:10px;align-items:center;margin-bottom:6px}
+.card b{display:block;font-weight:600}.card small{color:var(--mute);font-size:12.5px}
+.card .nx{font-size:13px;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}.card .nx.miss{color:var(--mag);font-weight:600}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:14px}
+th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:12px;color:var(--mute);font-weight:600;background:var(--panel2);position:sticky;top:0}
+th:first-child{border-top-left-radius:10px}th:last-child{border-top-right-radius:10px}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tbody tr{cursor:pointer}tbody tr:hover td{background:var(--panel2)}
+.co{display:flex;gap:10px;align-items:center}
+input,select,textarea,button{font:inherit;font-size:16px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 12px;min-height:42px}
+input:focus,select:focus,textarea:focus{border-color:#7b93d6;outline:3px solid #7b93d633}
+button{cursor:pointer;font-weight:600;font-size:14px;transition:background .15s}
+button:hover{background:var(--panel2)}
+button.pri{background:var(--mag);border-color:var(--mag);color:#fff;box-shadow:0 4px 14px #e0115f40}
+button.pri:hover{background:#c40e53}
+:focus-visible{outline:3px solid var(--mag);outline-offset:2px}
+#scrim{position:fixed;inset:0;background:#060c1f66;backdrop-filter:blur(2px);opacity:0;pointer-events:none;transition:opacity .2s;z-index:8}
+#scrim.on{opacity:1;pointer-events:auto}
+aside{position:fixed;inset:10px 10px 10px auto;width:min(580px,calc(100% - 20px));background:var(--panel);border:1px solid var(--line);border-radius:20px;box-shadow:0 30px 80px #0b1f4b55;transform:translateX(110%);transition:transform .28s cubic-bezier(.2,.8,.2,1);overflow-y:auto;z-index:9;padding:22px}
+aside.on{transform:none}
+@media(prefers-reduced-motion:reduce){aside,#scrim,.card,section.on{transition:none;animation:none}}
+.dh{display:flex;justify-content:space-between;gap:12px;align-items:start;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.dh h2{font-size:24px}.dh .av{width:48px;height:48px;font-size:16px;margin-right:12px}
+.dh>div:first-child{display:flex;align-items:center;flex-wrap:wrap}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:14px 0}
+.f label{display:block;font-size:12px;color:var(--mute);margin-bottom:4px;font-weight:500}
+.f input,.f select,.f textarea{width:100%}
+.box{border:1px solid var(--line);background:var(--panel2);border-radius:14px;padding:14px;margin:12px 0}
+.box h3{font-size:15px;margin-bottom:8px}
+.box ul{margin:0;padding-left:18px}
+.pc{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.pro h3{color:var(--ok)}.con h3{color:var(--mag)}
+.log{border-left:2px solid var(--line);padding:2px 0 8px 14px;margin-left:6px}
+.log div{margin-bottom:10px;font-size:14px;position:relative}
+.log div::before{content:"";position:absolute;left:-20px;top:5px;width:10px;height:10px;border-radius:50%;background:var(--panel);border:2px solid #7b93d6}
+.log small{color:var(--mute);font-weight:600}
+.cad label{display:flex;gap:10px;align-items:center;padding:6px 0;font-size:14px}
+.cad input{min-height:0;width:18px;height:18px;accent-color:var(--mag)}
+.bar{display:grid;grid-template-columns:170px minmax(0,1fr) 150px;gap:12px;align-items:center;margin:10px 0;font-size:14px}
+.bar i{display:block;height:12px;border-radius:6px;background:linear-gradient(90deg,#1b3a85,#3b6fe0)}
+.bar i.m{background:linear-gradient(90deg,#b30e4c,#e0115f)}
+.bar em{font-style:normal;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.note{font-size:13px;color:var(--mute)}
+pre,.scroll{overflow-x:auto}
+ol,ul{padding-left:20px}li{margin:4px 0}
+@media(max-width:900px){.top{position:sticky;top:0;inset:auto;width:auto;flex-direction:row;flex-wrap:wrap;align-items:center;padding:10px 12px;gap:8px}.top h1{border:0;padding:0;margin:0 auto 0 0;font-size:15px}.top p{display:none}nav{flex-direction:row;overflow-x:auto;width:100%;order:4}nav a{flex:none;min-height:40px;padding:8px 12px}#addLead{width:auto;margin:0!important}main{margin-left:0}}
+@media(max-width:600px){.task{grid-template-columns:auto minmax(0,1fr) auto}.task .av,.task .tag{display:none}.bar{grid-template-columns:96px minmax(0,1fr) 92px;font-size:13px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top">
+  <h1>Portrip CRM — how I ran B2B sales</h1>
+  <p>Illustrative recreation of the CRM I built and used at Portrip. Companies, people and figures are invented; the process is real.</p>
+  <nav id="nav">
+    <a href="#today">Today</a><a href="#pipeline">Pipeline</a><a href="#accounts">Accounts</a><a href="#playbook">Playbook</a><a href="#metrics">Metrics</a><button id="addLead" class="pri" style="margin:4px 0 6px auto;flex:none">+ New lead</button>
+  </nav>
+</header>
+<main>
+  <section id="v-today">
+    <div class="ph"><h2>Today</h2><span>Your plan, follow-ups and risks</span></div>
+    <div class="kpis" id="todayKpis"></div>
+    <div class="panel"><h2>Today's plan</h2><div id="tasks"></div></div>
+    <div class="panel"><h2>Needs attention</h2><p class="note">Rule: no open deal without a next action and a date.</p><div id="alerts"></div></div>
+  </section>
+
+  <section id="v-pipeline">
+    <div class="ph"><h2>Pipeline</h2><span>Deals by stage</span></div>
+    <div class="row"><p class="note" style="margin:0">Drag a card to change its stage. Click it to open the contact card.</p></div>
+    <div class="board" id="board"></div>
+  </section>
+
+  <section id="v-accounts">
+    <div class="ph"><h2>Accounts</h2><span>All companies and contacts</span></div>
+    <div class="row">
+      <input id="q" type="search" placeholder="Search company or contact" aria-label="Search">
+      <select id="fSector" aria-label="Sector"></select>
+      <select id="fTemp" aria-label="Temperature"><option value="">All temperatures</option><option>Hot</option><option>Warm</option><option>Cold</option></select>
+      <select id="fTier" aria-label="Tier"><option value="">All tiers</option><option>A</option><option>B</option><option>C</option></select>
+    </div>
+    <div class="panel scroll"><table class="stack"><thead><tr><th>Company</th><th>Sector</th><th>Tier</th><th>Lead</th><th>Stage</th><th>Contact</th><th>Next action</th><th>Value/yr</th></tr></thead><tbody id="tbody"></tbody></table></div>
+  </section>
+
+  <section id="v-playbook">
+    <div class="ph"><h2>Sales playbook</h2><span>ICP, segmentation and cadences</span></div>
+    <div class="panel"><h2>1. Ideal Customer Profile (ICP)</h2>
+      <ul>
+        <li><b>Who:</b> companies whose customers need to move bulky items, or that move bulky items themselves: urban storage chains, furniture makers and retailers, hospitality equipment rental, real estate networks, DIY retail, logistics partners.</li>
+        <li><b>Buyer:</b> Operations Director, Head of Logistics or CEO. They own the pain (deliveries, customer complaints, cost per move).</li>
+        <li><b>Signals:</b> several locations, online sales of big items, long delivery waits in reviews, recent expansion, no transport partner.</li>
+        <li><b>Fit score 1–5:</b> recurring volume + reachable decision-maker + clear pain + can refer others.</li>
+      </ul>
+    </div>
+    <div class="panel scroll"><h2>2. Segmentation</h2>
+      <table class="stack"><thead><tr><th>Tier</th><th>Size</th><th>Approach</th><th>Expected value</th></tr></thead><tbody>
+        <tr><td><b>A</b></td><td>20+ locations or national</td><td>Account plan, multi-threading (Ops + CEO), pilot then framework agreement</td><td class="n">€30k–60k/yr</td></tr>
+        <tr><td><b>B</b></td><td>5–20 locations</td><td>Standard cadence, demo + pilot in 1–3 sites</td><td class="n">€12k–25k/yr</td></tr>
+        <tr><td><b>C</b></td><td>1–4 locations</td><td>Light cadence, fast close, self-serve onboarding</td><td class="n">€3k–10k/yr</td></tr>
+      </tbody></table>
+      <table class="stack" style="margin-top:14px"><thead><tr><th>Lead temperature</th><th>Definition</th><th>Response time</th></tr></thead><tbody>
+        <tr><td><span class="tag hot">Hot</span></td><td>Asked for info, replied positively or has an urgent pain</td><td>Under 1 hour, demo within 48h</td></tr>
+        <tr><td><span class="tag warm">Warm</span></td><td>Engaged (accepted, opened, referral) but no meeting yet</td><td>Same day</td></tr>
+        <tr><td><span class="tag cold">Cold</span></td><td>Fits the ICP, no interaction yet</td><td>14-day cadence</td></tr>
+      </tbody></table>
+    </div>
+    <div class="panel scroll"><h2>3. Cold cadence (14 days)</h2>
+      <table class="stack"><thead><tr><th>Day</th><th>Channel</th><th>What</th></tr></thead><tbody id="cadTable"></tbody></table>
+      <p class="note">Never pitch a demo in the first message. Lead with their problem; earn the meeting.</p>
+    </div>
+    <div class="panel"><h2>4. Hot lead &amp; follow-up flow</h2>
+      <ol>
+        <li><b>Reply in under 1 hour</b> and offer two demo slots in the next 48h.</li>
+        <li><b>Before the demo:</b> 10 min research (locations, reviews, pains), 3 discovery questions ready.</li>
+        <li><b>During the demo:</b> discovery first, then show only what solves their pain. Close the next step before hanging up (pilot or proposal date).</li>
+        <li><b>Proposal within 24h</b>, follow-ups on day +2, +5 and +10, each one adding value (case, numbers, answer to an objection).</li>
+        <li><b>After the deal:</b> monthly check-in and ask for a referral.</li>
+      </ol>
+    </div>
+    <div class="panel"><h2>5. CRM rules</h2>
+      <ul>
+        <li>Update the CRM right after every touch: channel, what they said, next step.</li>
+        <li>No open deal without a next action and a date.</li>
+        <li>Mornings: calls and hot leads. Afternoons: demos, proposals and follow-ups.</li>
+        <li>Friday: pipeline review, clean stale deals, plan next week's targets.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="v-metrics">
+    <div class="ph"><h2>Metrics</h2><span>Activity, pipeline and forecast</span></div>
+    <div class="kpis" id="mKpis"></div>
+    <div class="panel"><h2>Weekly activity vs target</h2><div id="act"></div><p class="note">Sample week. Activities you log in the contact cards are added here.</p></div>
+    <div class="panel"><h2>Pipeline value by stage</h2><div id="byStage"></div></div>
+    <div class="panel"><h2>Pipeline by sector</h2><div id="bySector"></div></div>
+  </section>
+</main>
+
+<aside id="drawer" aria-label="Contact card"></aside>
+
+<script>
+{
+const STAGES=['New lead','Contacted','Connected','Meeting','Proposal','Negotiation','Won','Lost'];
+const PROB={'New lead':5,'Contacted':10,'Connected':20,'Meeting':35,'Proposal':55,'Negotiation':75,'Won':100,'Lost':0};
+const CAD=[[1,'LinkedIn','Connection request with a personal note about their business'],[2,'Call','Call #1, short voicemail if no answer'],[3,'Email','Email #1: one pain, one question, no pitch'],[5,'Call','Call #2 at a different time of day'],[7,'LinkedIn','Message with a short case from a similar company'],[9,'Email','Email #2: numbers (time saved, cost per move)'],[11,'Call','Call #3, ask for 15 minutes'],[14,'Email','Break-up email: "Should I close your file?"']];
+const day=o=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()+o);return d.toISOString().slice(0,10)};
+const SEED=[
+{co:'TrasteroBox',sec:'Urban storage chain',tier:'A',temp:'Hot',icp:5,ct:'Laura Méndez',role:'Operations Director',src:'Outbound · LinkedIn',st:'Negotiation',val:48000,nx:'Send revised framework agreement with volume tiers',nd:0,cad:8,
+why:'New renters need help moving their things in. 18 sites in Madrid and Barcelona and no transport partner.',how:'Sales Navigator search by role. Value-first messages, no demo pitch in message 1. Demo after the third touch.',
+pros:['Recurring demand at every site, every day','Decision-maker engaged, replies the same day','Can refer us to the rest of their network'],cons:['Wants exclusivity per city','Legal review slows the signature'],
+log:[[-21,'LinkedIn','Accepted after a note about their new Valencia site'],[-18,'Call','Discovery, 25 min: ~30% of new renters ask for transport'],[-12,'Meeting','Demo with Ops and two site managers. Asked for a pilot in 3 sites'],[-5,'Email','Pilot results: 41 moves booked, 4.8★ average'],[-2,'Call','Negotiating volume tiers and exclusivity']]},
+{co:'GuardaMás Storage',sec:'Urban storage chain',tier:'B',temp:'Warm',icp:4,ct:'Javier Ortega',role:'CEO',src:'Trade fair',st:'Meeting',val:18000,nx:'Demo with site managers. Prepare anonymised pilot results',nd:1,cad:5,
+why:'Same model as our best accounts: 9 sites, customers moving in and out every weekend.',how:'Met at a logistics fair, follow-up email the next morning with a 2-line recap.',
+pros:['CEO is the buyer, fast decisions','Same pain as our best account'],cons:['Small team, CEO very busy','Price-sensitive'],
+log:[[-9,'Event','Met at the fair, 10 min chat about weekend peaks'],[-8,'Email','Recap + question: how many renters ask for a van?'],[-4,'Call','Agreed a demo with two site managers']]},
+{co:'CasaNova Muebles',sec:'Furniture maker',tier:'A',temp:'Warm',icp:4,ct:'Elena Ruiz',role:'Head of Logistics',src:'Outbound · Email',st:'Proposal',val:36000,nx:'Follow-up call on the proposal (day +5)',nd:-1,cad:8,
+why:'Online orders of big items; reviews mention 3-week delivery waits.',how:'Email #1 quoting one of their own reviews. She replied to email #2 with the cost figures.',
+pros:['Clear, measurable pain (delivery time)','Budget already assigned to logistics'],cons:['Current carrier contract ends in 4 months','Three people involved in the decision'],
+log:[[-25,'Email','Email #1 with a quote from their reviews'],[-20,'Email','Replied to email #2, asked for prices'],[-14,'Meeting','Demo: same-day delivery for Madrid orders'],[-6,'Email','Proposal sent: pilot for Madrid, 3 months']]},
+{co:'Hogaria Interiores',sec:'Furniture retail',tier:'C',temp:'Cold',icp:3,ct:'Marcos Gil',role:'Store Manager',src:'Outbound · Call',st:'Contacted',val:6000,nx:'Call #2 (cadence day 5)',nd:0,cad:3,
+why:'4 stores, customers carry big items home themselves.',how:'Cold call to the flagship store, asked for the person in charge of deliveries.',
+pros:['Quick decision if interested'],cons:['Low volume','Not the final decision-maker'],
+log:[[-4,'LinkedIn','Connection request sent'],[-3,'Call','No answer, voicemail left'],[-2,'Email','Email #1 about home delivery for big items']]},
+{co:'HostelRent Equipos',sec:'Hospitality equipment rental',tier:'B',temp:'Hot',icp:5,ct:'Pilar Sanz',role:'Operations Director',src:'Inbound · Web',st:'Connected',val:22000,nx:'Book the demo. Two slots sent, call if no reply by noon',nd:0,cad:2,
+why:'They deliver fridges and ovens to bars every day with their own vans, which are full.',how:'Inbound form at 9:12, I called at 9:40. Speed won the meeting.',
+pros:['Inbound, urgent pain','Daily volume'],cons:['Needs drivers who can install equipment'],
+log:[[-1,'Inbound','Form: "we need extra vans for December"'],[-1,'Call','Called 28 min later, 15-min discovery']]},
+{co:'FrioPro Alquiler',sec:'Hospitality equipment rental',tier:'B',temp:'Warm',icp:4,ct:'Raúl Navas',role:'COO',src:'Outbound · LinkedIn',st:'Contacted',val:15000,nx:'LinkedIn message with the HostelRent-type case (day 7)',nd:2,cad:4,
+why:'Cold-room rental for events, peaks in summer and Christmas.',how:'LinkedIn first, then email. He opened both emails twice.',
+pros:['Seasonal peaks = perfect for on-demand'],cons:['Has not replied yet'],
+log:[[-6,'LinkedIn','Accepted connection'],[-5,'Call','Short call, asked me to email'],[-4,'Email','Email #1 sent, opened twice']]},
+{co:'Altavista Inmobiliaria',sec:'Real estate network',tier:'A',temp:'Warm',icp:3,ct:'Sonia Prieto',role:'CEO',src:'Referral',st:'Meeting',val:24000,nx:'',nd:null,cad:6,
+why:'40 agencies; offering a moving service to buyers and tenants adds value to their offer.',how:'Referral from a client. Warm intro email, call the same week.',
+pros:['Referral = high trust','Large network'],cons:['No next step agreed after the meeting','Value for them is indirect']},
+{co:'NidoHomes',sec:'Real estate network',tier:'C',temp:'Cold',icp:3,ct:'Andrés Mora',role:'Founder',src:'Outbound · Email',st:'New lead',val:5000,nx:'Connection request (cadence day 1)',nd:0,cad:0,
+why:'Rental and relocation agency for expats, every tenant moves.',how:'Found through their blog post about expat relocation.',
+pros:['Every customer moves'],cons:['Small company']},
+{co:'Bricohogar Centros',sec:'DIY & home retail',tier:'A',temp:'Warm',icp:5,ct:'Cristina Vidal',role:'National Logistics Manager',src:'Outbound · LinkedIn',st:'Proposal',val:60000,nx:'Send pilot proposal for 3 stores',nd:3,cad:8,
+why:'Customers buy big items in store and have no way to take them home the same day.',how:'Multi-threaded: Logistics Manager plus two store directors.',
+pros:['Biggest deal in the pipeline','Strong internal champion'],cons:['Long decision cycle (procurement)','Needs a pilot first'],
+log:[[-30,'LinkedIn','Message about same-day delivery from store'],[-22,'Call','Discovery with the Logistics Manager'],[-15,'Meeting','Visit to the Alcalá store with the store director'],[-3,'Call','Agreed scope: 3-store pilot']]},
+{co:'MegaCasa Outlet',sec:'DIY & home retail',tier:'B',temp:'Cold',icp:3,ct:'Óscar León',role:'Operations Director',src:'Outbound · Call',st:'Lost',lr:'Competitor / existing contract',val:12000,nx:'Re-contact in Q3 when their contract ends',nd:120,cad:8,
+why:'Outlet with big items and frequent delivery complaints.',how:'Full cadence, demo done.',
+pros:['Good relationship, open door for later'],cons:['Signed 2 years with their current carrier']},
+{co:'PaqueXpress Logística',sec:'Logistics partner',tier:'A',temp:'Warm',icp:4,ct:'Teresa Castro',role:'Head of Partnerships',src:'Trade fair',st:'Connected',val:40000,nx:'Discovery call: their overflow of bulky parcels',nd:1,cad:3,
+why:'They reject items over 30 kg. We can take their bulky overflow (partner, not only client).',how:'Partnership angle: we complete their offer, we do not compete.',
+pros:['Partner that brings volume'],cons:['Partnership deals take longer']},
+{co:'RutaUrbana Last Mile',sec:'Logistics partner',tier:'C',temp:'Hot',icp:3,ct:'Iván Rey',role:'CEO',src:'Inbound · Web',st:'Won',val:9000,nx:'Monthly check-in and ask for a referral',nd:6,cad:8,
+why:'Small last-mile company that subcontracts bulky moves to us.',how:'Inbound, closed in 9 days.',
+pros:['Fast close','Happy client, good referral source'],cons:['Small volume']},
+{co:'EventoLux Mobiliario',sec:'Hospitality equipment rental',tier:'B',temp:'Hot',icp:4,ct:'Nuria Campos',role:'Operations Director',src:'Referral',st:'Meeting',val:16000,nx:'Send the agenda for tomorrow\'s demo',nd:0,cad:5,
+why:'Event furniture rental, many deliveries on Fridays and pick-ups on Mondays.',how:'Referral from HostelRent. Intro on WhatsApp, call the same day.',
+pros:['Referral from a happy prospect','Predictable weekly peaks'],cons:['Very price-focused']},
+{co:'Mueblería Robles',sec:'Furniture retail',tier:'C',temp:'Cold',icp:2,ct:'Tomás Robles',role:'Owner',src:'Outbound · Call',st:'Lost',lr:'Price',val:4000,nx:'',nd:null,cad:8,
+why:'Single store with occasional big deliveries.',how:'Cold call after the full cadence.',pros:['Friendly owner, open to talk later'],cons:['Too small for our prices']},
+{co:'InmoCentro Gestión',sec:'Real estate network',tier:'B',temp:'Cold',icp:3,ct:'Lucía Ferrer',role:'COO',src:'Outbound · LinkedIn',st:'Lost',lr:'No response',val:14000,nx:'',nd:null,cad:8,
+why:'12 offices, tenants moving every month.',how:'Full 14-day cadence on LinkedIn, email and phone.',pros:['Good ICP fit'],cons:['Never replied']}
+];
+const KEY='portripcrm-v3';
+let A;
+try{A=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!Array.isArray(A))A=SEED.map((a,i)=>({...a,id:i,nd:a.nd==null?'':day(a.nd),log:(a.log||[]).map(l=>({d:day(l[0]),ch:l[1],t:l[2]})),done:CAD.map((c,j)=>j<a.cad)}));
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(A))}catch(e){}};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const eur=n=>'€'+Math.round(n).toLocaleString('en-GB');
+const T=day(0);
+const open=a=>!['Won','Lost'].includes(a.st);
+const dl=d=>{if(!d)return'';const n=Math.round((new Date(d)-new Date(T))/864e5);return n===0?'Today':n===1?'Tomorrow':n===-1?'Yesterday':n<0?`${-n} days late`:new Date(d).toLocaleDateString('en-GB',{day:'numeric',month:'short'})};
+const tcls=d=>!d?'late':d<T?'late':d===T?'today':'';
+const tg=t=>`<span class="tag ${t.toLowerCase()}">${esc(t)}</span>`;
+const $=id=>document.getElementById(id);
+
+function rToday0(){
+  const due=A.filter(a=>a.nd&&a.nd<=day(3)&&a.st!=='Lost').sort((x,y)=>x.nd.localeCompare(y.nd)||(y.temp==='Hot')-(x.temp==='Hot'));
+  const late=A.filter(a=>open(a)&&a.nd&&a.nd<T), none=A.filter(a=>open(a)&&!a.nd), hot=A.filter(a=>open(a)&&a.temp==='Hot');
+  $('todayKpis').innerHTML=[[A.filter(a=>a.nd===T).length,'Actions today'],[late.length,'Overdue',late.length],[none.length,'Deals with no next step',none.length],[hot.length,'Hot leads open'],[eur(A.filter(open).reduce((s,a)=>s+a.val*PROB[a.st]/100,0)),'Weighted pipeline']].map(k=>`<div class="kpi ${k[2]?'alert':''}"><b>${k[0]}</b><span>${k[1]}</span></div>`).join('');
+  $('tasks').innerHTML=due.map(a=>`<div class="task" data-id="${a.id}"><span class="when ${tcls(a.nd)}">${dl(a.nd)}</span><div><b>${esc(a.nx)}</b><small>${esc(a.co)} · ${esc(a.ct)}, ${esc(a.role)} · ${esc(a.st)}</small></div>${tg(a.temp)}</div>`).join('')||'<p class="note">Nothing due. Time to prospect.</p>';
+  $('alerts').innerHTML=[...none.map(a=>`<div class="task" data-id="${a.id}"><span class="when late">No next step</span><div><b>${esc(a.co)}</b><small>${esc(a.st)} · ${esc(a.ct)}. Set an action and a date now.</small></div>${tg(a.temp)}</div>`),...late.map(a=>`<div class="task" data-id="${a.id}"><span class="when late">${dl(a.nd)}</span><div><b>${esc(a.co)}</b><small>${esc(a.nx)}</small></div>${tg(a.temp)}</div>`)].join('')||'<p class="note">All deals have a next step on time.</p>';
+}
+function rBoard0(){
+  $('board').innerHTML=STAGES.map(s=>{const L=A.filter(a=>a.st===s);return`<div class="col" data-st="${s}"><h3>${s}<span>${L.length} · ${eur(L.reduce((t,a)=>t+a.val,0))}</span></h3>${L.map(a=>`<div class="card" draggable="true" data-id="${a.id}"><b>${esc(a.co)}</b><small>${esc(a.sec)} · Tier ${a.tier}</small><div>${tg(a.temp)}<span class="tag">${eur(a.val)}</span></div><div class="nx ${open(a)&&(!a.nd||a.nd<T)?'miss':''}">${a.nx?`→ ${esc(a.nx)} · ${dl(a.nd)}`:'⚠ No next step'}</div></div>`).join('')}</div>`}).join('');
+}
+function rAcc0(){
+  const q=$('q').value.toLowerCase(),fs=$('fSector').value,ft=$('fTemp').value,fr=$('fTier').value;
+  $('tbody').innerHTML=A.filter(a=>(!q||(a.co+a.ct).toLowerCase().includes(q))&&(!fs||a.sec===fs)&&(!ft||a.temp===ft)&&(!fr||a.tier===fr)).map(a=>`<tr data-id="${a.id}"><td><b>${esc(a.co)}</b></td><td>${esc(a.sec)}</td><td>${a.tier}</td><td>${tg(a.temp)}</td><td>${esc(a.st)}</td><td>${esc(a.ct)}<br><span class="note">${esc(a.role)}</span></td><td>${a.nx?esc(a.nx)+' · '+dl(a.nd):'<b style="color:var(--mag)">No next step</b>'}</td><td class="n">${eur(a.val)}</td></tr>`).join('');
+}
+function rMetrics0(){
+  const won=A.filter(a=>a.st==='Won').length,lost=A.filter(a=>a.st==='Lost').length;
+  $('mKpis').innerHTML=[[eur(A.filter(open).reduce((s,a)=>s+a.val,0)),'Open pipeline'],[eur(A.filter(open).reduce((s,a)=>s+a.val*PROB[a.st]/100,0)),'Weighted pipeline'],[Math.round(won/Math.max(1,won+lost)*100)+'%','Win rate'],[A.filter(open).length,'Open deals']].map(k=>`<div class="kpi"><b>${k[0]}</b><span>${k[1]}</span></div>`).join('');
+  const wk=day(-7),cnt=ch=>A.reduce((s,a)=>s+a.log.filter(l=>l.d>wk&&l.ch===ch).length,0);
+  const act=[['Calls',48+cnt('Call'),60],['Emails',34+cnt('Email'),40],['LinkedIn',22+cnt('LinkedIn'),25],['Meetings',3+cnt('Meeting'),5]];
+  $('act').innerHTML=act.map(([n,v,t])=>`<div class="bar"><span>${n}</span><i class="${v/t<0.8?'m':''}" style="width:${Math.min(100,v/t*100)}%"></i><em>${v} / ${t}</em></div>`).join('');
+  const st=STAGES.filter(s=>s!=='Lost'),mx=Math.max(...st.map(s=>A.filter(a=>a.st===s).reduce((t,a)=>t+a.val,0)),1);
+  $('byStage').innerHTML=st.map(s=>{const v=A.filter(a=>a.st===s).reduce((t,a)=>t+a.val,0);return`<div class="bar"><span>${s}</span><i style="width:${v/mx*100}%"></i><em>${eur(v)}</em></div>`}).join('');
+  const secs=[...new Set(A.map(a=>a.sec))],sv=secs.map(s=>[s,A.filter(a=>a.sec===s&&open(a)).reduce((t,a)=>t+a.val,0)]).sort((x,y)=>y[1]-x[1]),m2=Math.max(...sv.map(x=>x[1]),1);
+  $('bySector').innerHTML=sv.map(([s,v])=>`<div class="bar"><span>${esc(s)}</span><i style="width:${v/m2*100}%"></i><em>${eur(v)}</em></div>`).join('');
+}
+function card0(id){
+  const a=A.find(x=>x.id===id);if(!a)return;
+  $('drawer').innerHTML=`<div class="dh"><div><h2>${esc(a.co)}</h2><div>${tg(a.temp)}<span class="tag">Tier ${a.tier}</span><span class="tag">ICP fit ${a.icp}/5</span><span class="tag">${esc(a.sec)}</span></div></div><button id="x" aria-label="Close">✕</button></div>
+  <div class="grid2">
+    <div class="f"><label>Contact</label><b>${esc(a.ct)}</b><br><span class="note">${esc(a.role)}</span></div>
+    <div class="f"><label>Source</label>${esc(a.src)}</div>
+    <div class="f"><label for="dSt">Stage</label><select id="dSt">${STAGES.map(s=>`<option ${s===a.st?'selected':''}>${s}</option>`).join('')}</select></div>
+    <div class="f"><label for="dTemp">Lead temperature</label><select id="dTemp">${['Hot','Warm','Cold'].map(s=>`<option ${s===a.temp?'selected':''}>${s}</option>`).join('')}</select></div>
+    <div class="f"><label for="dVal">Value per year (€)</label><input id="dVal" type="number" value="${a.val}"></div>
+    <div class="f"><label>Win probability</label><b>${PROB[a.st]}%</b> · weighted ${eur(a.val*PROB[a.st]/100)}</div>
+  </div>
+  <div class="box"><h3>Next action</h3><div class="grid2" style="margin:0"><div class="f"><input id="dNx" value="${esc(a.nx)}" placeholder="What is the next step?" aria-label="Next action"></div><div class="f"><input id="dNd" type="date" value="${esc(a.nd)}" aria-label="Next action date"></div></div>${!a.nx||!a.nd?'<p style="color:var(--mag);font-weight:600;margin:8px 0 0">No next step set. Every open deal needs one.</p>':''}<p style="margin:10px 0 0"><button class="pri" id="dSave">Save</button></p></div>
+  <div class="box"><h3>Why we talked</h3><p style="margin:0">${esc(a.why)}</p></div>
+  <div class="box"><h3>How we talked</h3><p style="margin:0">${esc(a.how)}</p></div>
+  <div class="pc"><div class="box pro"><h3>Pros</h3><ul>${a.pros.map(p=>`<li>${esc(p)}</li>`).join('')}</ul></div><div class="box con"><h3>Cons &amp; risks</h3><ul>${a.cons.map(p=>`<li>${esc(p)}</li>`).join('')}</ul></div></div>
+  <div class="box cad"><h3>Cold cadence · ${a.done.filter(Boolean).length}/${CAD.length}</h3>${CAD.map((c,i)=>`<label><input type="checkbox" data-c="${i}" ${a.done[i]?'checked':''}> Day ${c[0]} · ${c[1]} — ${esc(c[2])}</label>`).join('')}</div>
+  <div class="box"><h3>Activity log</h3>
+    <div class="row" style="margin-bottom:10px"><select id="lCh" aria-label="Channel">${['Call','Email','LinkedIn','Meeting','WhatsApp','Event'].map(c=>`<option>${c}</option>`).join('')}</select><input id="lT" placeholder="What happened?" style="flex:1" aria-label="Activity note"><button id="lAdd">Log</button></div>
+    <div class="log">${[...a.log].reverse().map(l=>`<div><small>${dl(l.d)} · ${esc(l.ch)}</small><br>${esc(l.t)}</div>`).join('')||'<p class="note">No activity yet.</p>'}</div>
+  </div>
+  <p style="margin-top:16px"><button id="dDel">Delete lead</button> <span id="dDelOk" hidden>Delete for good? <button id="dDelYes" class="pri">Yes, delete</button></span></p>`;
+  $('drawer').classList.add('on');
+  $('x').onclick=()=>$('drawer').classList.remove('on');
+  $('dSave').onclick=()=>{a.st=$('dSt').value;a.temp=$('dTemp').value;a.val=+$('dVal').value||0;a.nx=$('dNx').value.trim();a.nd=$('dNd').value;upd();card(id)};
+  $('dSt').onchange=()=>{const s=$('dSt').value;if(s!==a.st){a.log.push({d:T,ch:'CRM',t:`Stage moved from ${a.st} to ${s}`});a.st=s;upd();card(id)}};
+  $('dDel').onclick=()=>{$('dDelOk').hidden=false};$('dDelYes').onclick=()=>delLead(id);
+  $('lAdd').onclick=()=>{const t=$('lT').value.trim();if(!t)return;a.log.push({d:T,ch:$('lCh').value,t});upd();card(id)};
+  $('drawer').querySelectorAll('[data-c]').forEach(c=>c.onchange=()=>{a.done[+c.dataset.c]=c.checked;if(c.checked)a.log.push({d:T,ch:CAD[+c.dataset.c][1],t:'Cadence: '+CAD[+c.dataset.c][2]});upd();card(id)});
+}
+
+function newLead(){
+  const secs=[...new Set(A.map(a=>a.sec))];
+  $('drawer').innerHTML=`<div class="dh"><h2>New lead</h2><button id="x" aria-label="Close">✕</button></div>
+  <form id="nf">
+  <div class="grid2">
+    <div class="f"><label for="nCo">Company *</label><input id="nCo" required></div>
+    <div class="f"><label for="nSec">Sector</label><input id="nSec" list="secList" placeholder="Pick or type a new one"><datalist id="secList">${secs.map(s=>`<option value="${esc(s)}">`).join('')}</datalist></div>
+    <div class="f"><label for="nCt">Contact name</label><input id="nCt"></div>
+    <div class="f"><label for="nRole">Role</label><input id="nRole" placeholder="e.g. Operations Director"></div>
+    <div class="f"><label for="nPh">Phone</label><input id="nPh" type="tel"></div><div class="f"><label for="nEm">Email</label><input id="nEm" type="email"></div><div class="f"><label for="nCd">Expected close date</label><input id="nCd" type="date"></div><div class="f"><label for="nSrc">Source</label><select id="nSrc"><option>Outbound · LinkedIn</option><option>Outbound · Email</option><option>Outbound · Call</option><option>Inbound · Web</option><option>Referral</option><option>Trade fair</option></select></div>
+    <div class="f"><label for="nTier">Tier</label><select id="nTier"><option>A</option><option selected>B</option><option>C</option></select></div>
+    <div class="f"><label for="nTemp">Lead temperature</label><select id="nTemp"><option>Hot</option><option selected>Warm</option><option>Cold</option></select></div>
+    <div class="f"><label for="nIcp">ICP fit (1–5)</label><select id="nIcp"><option>5</option><option>4</option><option selected>3</option><option>2</option><option>1</option></select></div>
+    <div class="f"><label for="nVal">Value per year (€)</label><input id="nVal" type="number" min="0" value="0"></div>
+    <div class="f"><label for="nSt">Stage</label><select id="nSt">${STAGES.map(s=>`<option>${s}</option>`).join('')}</select></div>
+  </div>
+  <div class="box"><h3>Next action</h3><div class="grid2" style="margin:0"><div class="f"><input id="nNx" value="Connection request (cadence day 1)" aria-label="Next action"></div><div class="f"><input id="nNd" type="date" value="${T}" aria-label="Next action date"></div></div></div>
+  <div class="f" style="margin:10px 0"><label for="nWhy">Why we are talking to them</label><textarea id="nWhy" rows="2"></textarea></div>
+  <div class="f" style="margin:10px 0"><label for="nHow">How we reached them</label><textarea id="nHow" rows="2"></textarea></div>
+  <div class="pc"><div class="f"><label for="nPros">Pros (one per line)</label><textarea id="nPros" rows="3" placeholder="One per line"></textarea></div><div class="f"><label for="nCons">Cons & risks (one per line)</label><textarea id="nCons" rows="3" placeholder="One per line"></textarea></div></div>
+  <p style="margin-top:14px"><button class="pri" type="submit">Create lead</button></p>
+  </form>`;
+  $('drawer').classList.add('on');
+  $('x').onclick=()=>$('drawer').classList.remove('on');
+  $('nCo').focus();
+  $('nf').onsubmit=e=>{e.preventDefault();const v=i=>$(i).value.trim(),ls=i=>v(i).split('\n').map(x=>x.trim()).filter(Boolean);
+    const id=A.reduce((m,a)=>Math.max(m,a.id),-1)+1;
+    A.push({id,ph:v('nPh'),em:v('nEm'),cd:$('nCd').value,sd:T,_st:$('nSt').value,lr:'',co:v('nCo'),sec:v('nSec')||'Other',tier:$('nTier').value,temp:$('nTemp').value,icp:+$('nIcp').value,ct:v('nCt'),role:v('nRole'),src:$('nSrc').value,st:$('nSt').value,val:+$('nVal').value||0,nx:v('nNx'),nd:$('nNd').value,why:v('nWhy'),how:v('nHow'),pros:ls('nPros'),cons:ls('nCons'),log:[{d:T,ch:'CRM',t:'Lead created'}],done:CAD.map(()=>false)});
+    fillSectors();upd();card(id)};
+}
+function delLead(id){const i=A.findIndex(a=>a.id===id);if(i<0)return;A.splice(i,1);$('drawer').classList.remove('on');fillSectors();upd()}
+function fillSectors(){const cur=$('fSector').value;$('fSector').innerHTML='<option value="">All sectors</option>'+[...new Set(A.map(a=>a.sec))].map(s=>`<option ${s===cur?'selected':''}>${esc(s)}</option>`).join('')}
+$('addLead').onclick=newLead;
+function upd0(){save();rToday();rBoard();rAcc();rMetrics()}
+const L2={"LOST": "Lost", "WON": "Won", "loc": "en-GB", "done": "Done", "doneLog": "Done", "task": "Task", "chan": [["Call", "Call"], ["Email", "Email"], ["LinkedIn", "LinkedIn"], ["Demo", "Meeting"], ["Meeting", "Meeting"]], "stuck": "{n} days in {st}", "stuckHint": "Move it forward or close it.", "inStage": "days in stage", "close": "close", "phone": "Phone", "email": "Email", "closeDate": "Expected close date", "daysStage": "Days in this stage", "lostReason": "Lost reason", "choose": "Choose a reason", "fcTitle": "Forecast by expected close month", "fcNote": "Open deals by expected close month. Bar = total value; right = weighted by stage probability.", "fcK": "Forecast next 30 days (weighted)", "lostTitle": "Why we lose deals", "lostNote": "Reason recorded when a deal moves to Lost.", "copy": "Copy", "copied": "Copied ✓", "copyFail": "Select the text and copy it", "tpl": "See template", "nextHint": "Task done and logged. Set the next step now.", "noDate": "No close date", "reasons": ["Price", "Competitor / existing contract", "Bad timing", "No budget", "No response", "Not a fit"], "TPL": ["Hi {first}, I saw {co} is growing. We help companies in {sec} offer same-day moving of big items to their customers. Happy to connect.", "CALL SCRIPT: Hi {first}, Ismael from Portrip. Quick question: when your customers need to move big items, how do they do it today? ... (listen) ... Would it make sense to show you how others solve it, 15 minutes this week?", "Subject: {co} and big items\n\nHi {first},\nMany customers in {sec} ask how to move what they buy or rent. Who solves that today at {co}?\nIf it's a pain, I can show you in 15 minutes how similar companies handle it.\n\nIsmael", "CALL SCRIPT: Hi {first}, Ismael from Portrip. I emailed you on Tuesday about moving big items for your customers. Do you have 2 minutes?", "{first}, a company similar to {co} cut delivery waits from 3 weeks to 48 hours with us. Worth a 15-minute chat?", "Subject: 41 moves in 3 weeks\n\nHi {first},\nA chain like yours ran a 3-site pilot with us: 41 moves booked, 4.8★ average and zero extra staff.\nCould something similar work for {co}? Tuesday or Thursday, 15 minutes?\n\nIsmael", "CALL SCRIPT: Hi {first}, last try by phone. I'm only asking for 15 minutes to see if we can help {co}. If not, I'll stop bothering you.", "Subject: Should I close your file?\n\nHi {first},\nI haven't heard back, so I guess this isn't a priority right now. Should I close your file, or is it better to talk again in a few months?\n\nIsmael"]};
+const LOST=L2.LOST,WON=L2.WON;
+const sl=x=>String(x||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'');
+A.forEach((a,i)=>{
+  if(!a.ph)a.ph='+34 6'+(10+i)+' *** ***';
+  if(!a.em){const p=(a.ct||'info').split(' ');a.em=sl(p[0])+(p[1]?'.'+sl(p.slice(1).join('')):'')+'@'+sl(a.co)+'.example'}
+  if(a.cd===undefined){const k=STAGES.indexOf(a.st);a.cd=day(a.st===WON?-10:a.st===LOST?-20:[90,70,55,40,25,10][k]+(i%4)*4)}
+  if(!a.sd)a.sd=day(-(2+(i*7)%22));
+  if(a._st===undefined)a._st=a.st;
+  if(a.lr===undefined)a.lr='';
+});
+const dIn=a=>Math.max(0,Math.round((new Date(T)-new Date(a.sd))/864e5));
+const stale=a=>open(a)&&dIn(a)>14;
+const fmtD=d=>d?new Date(d).toLocaleDateString(L2.loc,{day:'numeric',month:'short',year:'numeric'}):L2.noDate;
+const fill=(t,a)=>t.replaceAll('{first}',(a.ct||'').split(' ')[0]||'there').replaceAll('{co}',a.co).replaceAll('{sec}',(a.sec||'').toLowerCase());
+function upd(){A.forEach(a=>{if(a._st!==a.st){a.sd=T;a._st=a.st}});upd0();deco()}
+function rToday(){
+  rToday0();
+  document.querySelectorAll('#tasks .task').forEach(r=>{const a=A.find(x=>x.id===+r.dataset.id);if(a&&a.nx)r.insertAdjacentHTML('beforeend',`<button data-done="${a.id}">${L2.done}</button>`)});
+  const st=A.filter(stale);
+  if(st.length){const al=$('alerts');if(al.querySelector('p.note'))al.innerHTML='';al.insertAdjacentHTML('beforeend',st.map(a=>`<div class="task" data-id="${a.id}"><span class="when late">${L2.stuck.replace('{n}',dIn(a)).replace('{st}',esc(a.st))}</span><div><b>${esc(a.co)}</b><small>${L2.stuckHint}</small></div>${tg(a.temp)}</div>`).join(''))}
+}
+function rBoard(){
+  rBoard0();
+  document.querySelectorAll('#board .card').forEach(c=>{const a=A.find(x=>x.id===+c.dataset.id);if(!a)return;c.insertAdjacentHTML('beforeend',`<div class="note" style="margin-top:4px;${stale(a)?'color:var(--mag);font-weight:600':''}">${dIn(a)} ${L2.inStage}${open(a)&&a.cd?' · '+L2.close+' '+esc(new Date(a.cd).toLocaleDateString(L2.loc,{day:'numeric',month:'short'})):''}</div>`)});
+}
+function rAcc(){
+  rAcc0();
+  document.querySelectorAll('#tbody tr').forEach(r=>{const a=A.find(x=>x.id===+r.dataset.id);if(a&&r.cells[5])r.cells[5].insertAdjacentHTML('beforeend',`<br><span class="note" style="white-space:nowrap">${esc(a.ph)}</span>`)});
+}
+$('v-metrics').insertAdjacentHTML('beforeend',`<div class="panel"><h2>${L2.fcTitle}</h2><div id="fc"></div><p class="note">${L2.fcNote}</p></div><div class="panel"><h2>${L2.lostTitle}</h2><div id="lostR"></div><p class="note">${L2.lostNote}</p></div>`);
+function rMetrics(){
+  rMetrics0();
+  const base=new Date(T),ms=[0,1,2].map(k=>{const d=new Date(base.getFullYear(),base.getMonth()+k,1);return[d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),d.toLocaleDateString(L2.loc,{month:'long',year:'numeric'})]});
+  const rows=ms.map(([k,n])=>{const L=A.filter(a=>open(a)&&a.cd&&a.cd.slice(0,7)===k);return[n,L.reduce((s,a)=>s+a.val,0),L.reduce((s,a)=>s+a.val*PROB[a.st]/100,0)]});
+  const mx=Math.max(...rows.map(r=>r[1]),1);
+  $('fc').innerHTML=rows.map(([n,v,w])=>`<div class="bar"><span>${esc(n)}</span><i style="width:${v/mx*100}%"></i><em>${eur(v)} · ${eur(w)}</em></div>`).join('');
+  $('mKpis').insertAdjacentHTML('afterbegin',`<div class="kpi"><b>${eur(A.filter(a=>open(a)&&a.cd&&a.cd>=T&&a.cd<=day(30)).reduce((s,a)=>s+a.val*PROB[a.st]/100,0))}</b><span>${L2.fcK}</span></div>`);
+  const lost=A.filter(a=>a.st===LOST),cnt=L2.reasons.map(r=>[r,lost.filter(a=>a.lr===r).length]).filter(x=>x[1]),m2=Math.max(...cnt.map(x=>x[1]),1);
+  $('lostR').innerHTML=cnt.map(([r,c])=>`<div class="bar"><span>${esc(r)}</span><i class="m" style="width:${c/m2*100}%"></i><em>${c}</em></div>`).join('')||'<p class="note">—</p>';
+}
+function card(id,hint){
+  card0(id);
+  const a=A.find(x=>x.id===id);if(!a)return;
+  const h2=$('drawer').querySelector('.dh h2');if(h2)h2.insertAdjacentHTML('beforebegin',av(a.co));
+  const g=$('drawer').querySelector('.grid2');
+  g.insertAdjacentHTML('afterend',`<div class="grid2">
+    <div class="f"><label for="xPh">${L2.phone}</label><input id="xPh" type="tel" value="${esc(a.ph)}"></div>
+    <div class="f"><label for="xEm">${L2.email}</label><input id="xEm" type="email" value="${esc(a.em)}"></div>
+    <div class="f"><label for="xCd">${L2.closeDate}</label><input id="xCd" type="date" value="${esc(a.cd)}"></div>
+    <div class="f"><label>${L2.daysStage}</label><b style="${stale(a)?'color:var(--mag)':''}">${dIn(a)}</b></div>
+    ${a.st===LOST?`<div class="f"><label for="xLr">${L2.lostReason}</label><select id="xLr"><option value="">${L2.choose}</option>${L2.reasons.map(r=>`<option ${r===a.lr?'selected':''}>${esc(r)}</option>`).join('')}</select></div>`:''}
+  </div>`);
+  const sv=()=>{save();rAcc();rMetrics();rBoard()};
+  $('xPh').onchange=()=>{a.ph=$('xPh').value.trim();sv()};
+  $('xEm').onchange=()=>{a.em=$('xEm').value.trim();sv()};
+  $('xCd').onchange=()=>{a.cd=$('xCd').value;sv()};
+  if($('xLr'))$('xLr').onchange=()=>{a.lr=$('xLr').value;sv()};
+  const box=$('drawer').querySelector('.cad');
+  if(box){box.querySelectorAll('label').forEach((lb,i)=>{lb.insertAdjacentHTML('afterend',`<details style="margin:0 0 8px 30px"><summary class="note" style="cursor:pointer">${L2.tpl}</summary><pre style="white-space:pre-wrap;font:14px/1.5 inherit;background:var(--chip);padding:10px;border-radius:10px;margin:6px 0">${esc(fill(L2.TPL[i]||'',a))}</pre><button data-cp="${i}">${L2.copy}</button> <span class="note" data-cpm="${i}"></span></details>`)});
+    box.querySelectorAll('[data-cp]').forEach(b=>b.onclick=()=>{const i=+b.dataset.cp,m=box.querySelector(`[data-cpm="${i}"]`);try{navigator.clipboard.writeText(fill(L2.TPL[i],a)).then(()=>m.textContent=L2.copied,()=>m.textContent=L2.copyFail)}catch(e){m.textContent=L2.copyFail}});}
+  if(hint){const nx=$('dNx');nx.closest('.box').insertAdjacentHTML('afterbegin',`<p style="color:var(--ok);font-weight:600;margin:0 0 8px">${L2.nextHint}</p>`);nx.focus()}
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-done]');if(!b)return;e.stopPropagation();const a=A.find(x=>x.id===+b.dataset.done);if(!a)return;
+  const ch=(L2.chan.find(([w])=>a.nx.includes(w))||[0,L2.task])[1];a.log.push({d:T,ch,t:L2.doneLog+': '+a.nx});a.nx='';a.nd='';upd();card(a.id,true)},true);
+
+const PAL=['#2563eb','#e0115f','#0d9488','#d97706','#7c3aed','#059669','#dc2626','#0891b2','#4f46e5','#c2410c'];
+const ini=n=>(n||'?').split(' ').filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+const avc=n=>PAL[[...String(n)].reduce((s,c)=>s+c.charCodeAt(0),0)%PAL.length];
+const av=n=>`<span class="av" style="background:${avc(n)}">${esc(ini(n))}</span>`;
+function deco(){
+  document.querySelectorAll('#tasks .task,#alerts .task').forEach(r=>{if(r.querySelector('.av'))return;const a=A.find(x=>x.id===+r.dataset.id);if(a)r.children[0].insertAdjacentHTML('afterend',av(a.ct||a.co))});
+  document.querySelectorAll('#board .card').forEach(c=>{if(c.querySelector('.hd'))return;const a=A.find(x=>x.id===+c.dataset.id);if(!a)return;const b=c.querySelector('b'),s=c.querySelector('small');const hd=document.createElement('div');hd.className='hd';hd.innerHTML=av(a.ct||a.co);const w=document.createElement('div');w.append(b,s);hd.append(w);c.prepend(hd)});
+  document.querySelectorAll('#tbody tr').forEach(r=>{const a=A.find(x=>x.id===+r.dataset.id);if(a&&!r.cells[0].querySelector('.av'))r.cells[0].innerHTML=`<span class="co">${av(a.co)}<b>${esc(a.co)}</b></span>`});
+}
+const ICO={today:'<path d="M3 5h14v12H3zM3 8h14M7 3v4M13 3v4"/>',pipeline:'<path d="M3 4h4v12H3zM8 4h4v8H8zM13 4h4v5h-4z"/>',accounts:'<path d="M3 17V7l7-4 7 4v10M7 17v-5h6v5"/>',playbook:'<path d="M4 3h9l3 3v11H4zM7 8h6M7 11h6M7 14h4"/>',metrics:'<path d="M3 17h14M5 14V9M9 14V5M13 14v-3"/>'};
+document.querySelectorAll('nav a').forEach(a=>{const k=a.getAttribute('href').slice(1);if(ICO[k])a.insertAdjacentHTML('afterbegin',`<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">${ICO[k]}</svg>`)});
+const scrim=document.createElement('div');scrim.id='scrim';document.body.append(scrim);
+scrim.onclick=()=>$('drawer').classList.remove('on');
+new MutationObserver(()=>scrim.classList.toggle('on',$('drawer').classList.contains('on'))).observe($('drawer'),{attributes:true,attributeFilter:['class']});
+$('cadTable').innerHTML=CAD.map(c=>`<tr><td>Day ${c[0]}</td><td>${c[1]}</td><td>${esc(c[2])}</td></tr>`).join('');
+$('fSector').innerHTML='<option value="">All sectors</option>'+[...new Set(A.map(a=>a.sec))].map(s=>`<option>${esc(s)}</option>`).join('');
+['q','fSector','fTemp','fTier'].forEach(i=>$(i).addEventListener('input',rAcc));
+document.addEventListener('click',e=>{const t=e.target.closest('[data-id]');if(t&&!e.target.closest('aside'))card(+t.dataset.id)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('drawer').classList.remove('on')});
+const bd=$('board');let drag=null;
+bd.addEventListener('dragstart',e=>{const c=e.target.closest('.card');if(c){drag=+c.dataset.id;e.dataTransfer.setData('text/plain',c.dataset.id)}});
+bd.addEventListener('dragover',e=>{const c=e.target.closest('.col');if(c){e.preventDefault();c.classList.add('over')}});
+bd.addEventListener('dragleave',e=>{const c=e.target.closest('.col');if(c)c.classList.remove('over')});
+bd.addEventListener('drop',e=>{const c=e.target.closest('.col');if(!c||drag==null)return;e.preventDefault();const a=A.find(x=>x.id===drag),s=c.dataset.st;if(a&&a.st!==s){a.log.push({d:T,ch:'CRM',t:`Stage moved from ${a.st} to ${s}`});a.st=s;upd()}drag=null});
+const views=['today','pipeline','accounts','playbook','metrics'];
+function route(){const h=location.hash.slice(1),v=views.includes(h)?h:'today';views.forEach(x=>$('v-'+x).classList.toggle('on',x===v));document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v))}
+window.addEventListener('hashchange',route);
+upd();route();
+}
+</script>
+</body>
+</html>
